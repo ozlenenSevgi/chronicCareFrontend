@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "tyl4mH6C4lz8gtwGxe0OflAadDwqrRRDWgpKmbmuNE0=",
+  "Source": "ChronicCareDSS.API",
+  "BasePath": "_content/ChronicCareDSS.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
