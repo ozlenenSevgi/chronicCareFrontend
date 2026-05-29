@@ -1,0 +1,551 @@
+/* ===== Page Layout ===== */
+.dm-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg, #0F172A);
+  padding: 1.25rem 1.5rem;
+  box-sizing: border-box;
+  gap: 1rem;
+}
+
+/* ===== Page Header ===== */
+.dm-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.dm-page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--accent, #2DD4BF);
+}
+
+.dm-page-title h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text, #E2E8F0);
+  margin: 0;
+}
+
+.dm-page-title p {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748B);
+  margin: 0;
+}
+
+.dm-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748B);
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border, #1E293B);
+  border-radius: 8px;
+  background: var(--surface, #1E293B);
+  transition: all 0.15s;
+}
+
+.dm-back-btn:hover {
+  color: var(--text, #E2E8F0);
+  border-color: var(--accent, #2DD4BF);
+  background: rgba(45, 212, 191, 0.06);
+}
+
+/* ===== Chat Panel ===== */
+.dm-panel {
+  flex: 1;
+  display: flex;
+  border: 1px solid var(--border, #1E293B);
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--surface, #1E293B);
+}
+
+/* ===== Patient Sidebar ===== */
+.dm-sidebar {
+  width: 220px;
+  min-width: 220px;
+  border-right: 1px solid var(--border, #1E293B);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, #1E293B);
+}
+
+.dm-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 0.85rem 0.7rem;
+  border-bottom: 1px solid var(--border, #1E293B);
+  flex-shrink: 0;
+}
+
+.dm-sidebar-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(45, 212, 191, 0.12);
+  color: var(--accent, #2DD4BF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dm-sidebar-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text, #E2E8F0);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex: 1;
+}
+
+.dm-count-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(45, 212, 191, 0.15);
+  color: var(--accent, #2DD4BF);
+  border-radius: 10px;
+  padding: 0.1rem 0.45rem;
+}
+
+/* Search */
+.dm-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border, #1E293B);
+  flex-shrink: 0;
+  color: var(--text-muted, #64748B);
+}
+
+.dm-search {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.78rem;
+  color: var(--text, #E2E8F0);
+  font-family: inherit;
+}
+
+.dm-search::placeholder {
+  color: var(--text-muted, #64748B);
+}
+
+/* Patient List */
+.dm-patient-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.35rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border, #1E293B) transparent;
+}
+
+.dm-patient-list::-webkit-scrollbar { width: 3px; }
+.dm-patient-list::-webkit-scrollbar-thumb { background: var(--border, #1E293B); border-radius: 2px; }
+
+.dm-patient-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-radius: 8px;
+  margin: 0 0.3rem;
+  position: relative;
+}
+
+.dm-patient-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.dm-patient-item.active {
+  background: rgba(45, 212, 191, 0.08);
+}
+
+.dm-patient-item.critical {
+  background: rgba(248, 113, 113, 0.05);
+}
+
+.dm-patient-item.critical.active {
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* Avatar */
+.dm-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2DD4BF 0%, #0EA5E9 100%);
+  color: #0F172A;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.dm-avatar-md {
+  width: 38px;
+  height: 38px;
+  font-size: 0.78rem;
+}
+
+.dm-avatar-critical {
+  background: linear-gradient(135deg, #F87171 0%, #EF4444 100%);
+  color: #fff;
+}
+
+.dm-patient-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.dm-patient-name {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--text, #E2E8F0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-patient-disease {
+  font-size: 0.67rem;
+  color: var(--text-muted, #64748B);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-critical-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F87171;
+  flex-shrink: 0;
+}
+
+.dm-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent, #2DD4BF);
+  flex-shrink: 0;
+}
+
+.dm-no-patients {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748B);
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+}
+
+.dm-list-loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+/* ===== Chat Area ===== */
+.dm-chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg, #0F172A);
+}
+
+/* Token warning */
+.dm-token-warn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background: rgba(251, 191, 36, 0.1);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 0.74rem;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.dm-token-warn strong { color: #fde68a; }
+
+/* Chat Header */
+.dm-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border, #1E293B);
+  background: var(--surface, #1E293B);
+  flex-shrink: 0;
+}
+
+.dm-chat-patient-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.dm-chat-patient-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text, #E2E8F0);
+}
+
+.dm-chat-patient-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748B);
+}
+
+.dm-critical-label {
+  color: #F87171;
+  font-weight: 600;
+}
+
+/* Connection status */
+.dm-conn-status {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748B);
+}
+
+.dm-conn-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #475569;
+}
+
+.dm-conn-status.connected .dm-conn-dot { background: #34d399; }
+.dm-conn-status.connected .dm-conn-label { color: #34d399; }
+
+/* No selection */
+.dm-no-selection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--text-muted, #64748B);
+}
+
+.dm-no-selection p {
+  font-size: 0.82rem;
+  text-align: center;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ===== Message List ===== */
+.dm-msg-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border, #1E293B) transparent;
+}
+
+.dm-msg-list::-webkit-scrollbar { width: 4px; }
+.dm-msg-list::-webkit-scrollbar-thumb { background: var(--border, #1E293B); border-radius: 2px; }
+.dm-msg-list::-webkit-scrollbar-track { background: transparent; }
+
+/* Loading */
+.dm-loading {
+  display: flex;
+  justify-content: center;
+  padding: 2.5rem 0;
+}
+
+.dm-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--surface, #1E293B);
+  border-top-color: var(--accent, #2DD4BF);
+  border-radius: 50%;
+  animation: dmSpin 0.8s linear infinite;
+}
+
+@keyframes dmSpin { to { transform: rotate(360deg); } }
+
+/* Empty chat */
+.dm-empty-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--text-muted, #64748B);
+}
+
+.dm-empty-chat p {
+  font-size: 0.8rem;
+  text-align: center;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ===== Message Bubbles ===== */
+.dm-bubble-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  max-width: 78%;
+}
+
+.dm-bubble-wrap-doctor {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.dm-bubble-wrap-patient {
+  align-self: flex-start;
+}
+
+.dm-bubble-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #64748B 0%, #475569 100%);
+  color: #E2E8F0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dm-bubble {
+  padding: 0.55rem 0.85rem;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.dm-bubble-doctor {
+  background: var(--accent, #2DD4BF);
+  color: #0F172A;
+  border-bottom-right-radius: 4px;
+}
+
+.dm-bubble-patient {
+  background: #334155;
+  color: var(--text, #E2E8F0);
+  border-bottom-left-radius: 4px;
+}
+
+.dm-msg-text {
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.dm-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-end;
+}
+
+.dm-msg-date,
+.dm-msg-time {
+  font-size: 0.63rem;
+  opacity: 0.65;
+}
+
+.dm-bubble-doctor .dm-msg-date,
+.dm-bubble-doctor .dm-msg-time {
+  color: rgba(15, 23, 42, 0.7);
+}
+
+.dm-bubble-patient .dm-msg-date,
+.dm-bubble-patient .dm-msg-time {
+  color: var(--text-muted, #64748B);
+}
+
+/* ===== Input Area ===== */
+.dm-input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border, #1E293B);
+  background: var(--surface, #1E293B);
+  flex-shrink: 0;
+}
+
+.dm-textarea {
+  flex: 1;
+  background: var(--bg, #0F172A);
+  border: 1px solid var(--border, #1E293B);
+  border-radius: 12px;
+  color: var(--text, #E2E8F0);
+  font-size: 0.84rem;
+  padding: 0.6rem 0.9rem;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  line-height: 1.45;
+  max-height: 100px;
+  overflow-y: auto;
+  transition: border-color 0.2s;
+}
+
+.dm-textarea::placeholder { color: var(--text-muted, #64748B); }
+.dm-textarea:focus { border-color: var(--accent, #2DD4BF); }
+
+.dm-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent, #2DD4BF);
+  border: none;
+  color: #0F172A;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.dm-send-btn:hover:not(:disabled) {
+  background: #5eead4;
+  transform: scale(1.06);
+}
+
+.dm-send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}

@@ -1,0 +1,128 @@
+<div class="dc-panel">
+
+  <!-- Doctor List (left sidebar) -->
+  <div class="dc-sidebar">
+    <div class="dc-sidebar-header">
+      <div class="dc-sidebar-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+      </div>
+      <span class="dc-sidebar-title">Doktorlarım</span>
+    </div>
+    <div class="dc-doctor-list">
+      <div
+        class="dc-doctor-item"
+        *ngFor="let doc of doctors"
+        [class.active]="selectedDoctor?.id === doc.id"
+        (click)="selectDoctor(doc)"
+      >
+        <div class="dc-avatar">{{ getDoctorInitials(doc) }}</div>
+        <div class="dc-doc-info">
+          <span class="dc-doc-name">{{ doc.fullName }}</span>
+          <span class="dc-doc-specialty">{{ doc.specialty || 'Uzman Hekim' }}</span>
+        </div>
+        <div class="dc-active-dot" *ngIf="selectedDoctor?.id === doc.id"></div>
+      </div>
+      <div class="dc-no-doctors" *ngIf="doctors.length === 0">
+        Kayıtlı doktor bulunamadı.
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area (right) -->
+  <div class="dc-chat-area">
+
+    <!-- Session uyarısı -->
+    <div class="dc-token-warn" *ngIf="noToken">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      </svg>
+      Gerçek zamanlı mesajlaşma için lütfen <strong>çıkış yapıp tekrar giriş yapın</strong>.
+    </div>
+
+    <!-- Chat Header -->
+    <div class="dc-chat-header" *ngIf="selectedDoctor">
+      <div class="dc-avatar dc-avatar-md">{{ getDoctorInitials(selectedDoctor) }}</div>
+      <div class="dc-chat-doc-info">
+        <span class="dc-chat-doc-name">{{ selectedDoctor.fullName }}</span>
+        <span class="dc-chat-doc-sub">{{ selectedDoctor.specialty || 'Uzman Hekim' }}
+          <span *ngIf="selectedDoctor.hospital"> · {{ selectedDoctor.hospital }}</span>
+        </span>
+      </div>
+      <div class="dc-conn-status" [class.connected]="isConnected" [title]="isConnected ? 'Bağlı' : 'Bağlantı kurulamadı'">
+        <span class="dc-conn-dot"></span>
+        <span class="dc-conn-label">{{ isConnected ? 'Canlı' : 'Çevrimdışı' }}</span>
+      </div>
+    </div>
+
+    <!-- No doctor selected -->
+    <div class="dc-no-selection" *ngIf="!selectedDoctor && doctors.length > 0">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+      <p>Mesajlaşmak için bir doktor seçin</p>
+    </div>
+
+    <!-- Message list -->
+    <div class="dc-msg-list" #msgList *ngIf="selectedDoctor">
+
+      <div class="dc-loading" *ngIf="isLoading">
+        <div class="dc-spinner"></div>
+      </div>
+
+      <div class="dc-empty-chat" *ngIf="!isLoading && messages.length === 0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <p>Henüz mesaj yok.<br/>İlk mesajı siz gönderin.</p>
+      </div>
+
+      <ng-container *ngIf="!isLoading && messages.length > 0">
+        <div
+          class="dc-bubble-wrap"
+          *ngFor="let msg of messages"
+          [class.dc-bubble-wrap-patient]="msg.senderType === 'patient'"
+          [class.dc-bubble-wrap-doctor]="msg.senderType === 'doctor'"
+        >
+          <div class="dc-bubble-avatar" *ngIf="msg.senderType === 'doctor'">
+            {{ getDoctorInitials(selectedDoctor!) }}
+          </div>
+          <div class="dc-bubble" [class.dc-bubble-patient]="msg.senderType === 'patient'" [class.dc-bubble-doctor]="msg.senderType === 'doctor'">
+            <span class="dc-msg-text">{{ msg.content }}</span>
+            <span class="dc-msg-meta">
+              <span class="dc-msg-date">{{ formatDate(msg.sentAt) }}</span>
+              <span class="dc-msg-time">{{ formatTime(msg.sentAt) }}</span>
+            </span>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Input Area -->
+    <div class="dc-input-area" *ngIf="selectedDoctor">
+      <textarea
+        class="dc-textarea"
+        [(ngModel)]="newMessage"
+        (keydown)="onKeydown($event)"
+        placeholder="Mesaj yazın... (Enter)"
+        rows="1"
+        [disabled]="isSending"
+      ></textarea>
+      <button
+        class="dc-send-btn"
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim() || isSending"
+      >
+        <svg *ngIf="!isSending" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+        <div *ngIf="isSending" class="dc-send-spinner"></div>
+      </button>
+    </div>
+  </div>
+
+</div>

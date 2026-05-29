@@ -1,0 +1,119 @@
+<div class="page-shell">
+
+  <div class="page-header">
+    <button class="btn-back" routerLink="/admin-dashboard">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      Geri
+    </button>
+    <div class="page-title">
+      <h1>Hasta Yönetimi</h1>
+      <p>Kayıtlı hastalar — kişisel bilgiler gizlilik için maskelenmiştir</p>
+    </div>
+    <div class="page-badges">
+      <span class="badge-total">{{ patients.length }} hasta</span>
+      <span class="badge-critical" *ngIf="criticalCount > 0">{{ criticalCount }} kritik</span>
+    </div>
+  </div>
+
+  <div class="privacy-notice">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+    </svg>
+    Kişisel Verilerin Korunması Kanunu kapsamında hasta isimleri maskelenerek gösterilmektedir.
+  </div>
+
+  <!-- Toplu Atama -->
+  <div class="bulk-assign-bar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+    <span class="bulk-label">Tüm hastaları ata:</span>
+    <select [(ngModel)]="bulkDoctorId" class="bulk-select">
+      <option [ngValue]="null" disabled>Doktor seçin...</option>
+      <option *ngFor="let d of doctors" [ngValue]="d.id">{{ d.fullName }}</option>
+    </select>
+    <button
+      class="btn-bulk-assign"
+      (click)="bulkAssign()"
+      [disabled]="!bulkDoctorId || isBulkSaving"
+    >
+      <span *ngIf="!isBulkSaving">Tümünü Ata ({{ patients.length }})</span>
+      <span *ngIf="isBulkSaving">Atanıyor... {{ bulkProgress }}/{{ patients.length }}</span>
+    </button>
+  </div>
+
+  <div class="search-bar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <input type="text" [(ngModel)]="searchTerm" placeholder="Hastalık türü veya durum ile ara..." class="search-input" />
+  </div>
+
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="table-card" *ngIf="!isLoading">
+    <table class="data-table" *ngIf="filtered.length > 0; else empty">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ad Soyad (Maskeli)</th>
+          <th>Kronik Hastalık</th>
+          <th>Durum</th>
+          <th>Atanan Doktor</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of filtered" [class.row-critical]="p.isCritical">
+          <td class="id-cell">{{ p.id }}</td>
+          <td class="name-cell">
+            <span class="avatar" [class.av-critical]="p.isCritical">
+              {{ p.maskedName[0] }}
+            </span>
+            {{ p.maskedName }}
+          </td>
+          <td>{{ p.chronicDiseaseType }}</td>
+          <td>
+            <span class="status-pill" [class.pill-critical]="p.isCritical" [class.pill-stable]="!p.isCritical">
+              <span class="dot"></span>
+              {{ p.isCritical ? 'Kritik' : 'Stabil' }}
+            </span>
+          </td>
+          <td class="doctor-cell">
+            <span *ngIf="assigningPatientId !== p.id" class="doctor-name" [class.unassigned]="!p.doctorName">
+              {{ p.doctorName || 'Atanmadı' }}
+            </span>
+            <div *ngIf="assigningPatientId === p.id" class="assign-inline">
+              <select [(ngModel)]="selectedDoctorId" class="doctor-select">
+                <option [ngValue]="null" disabled>Doktor seçin...</option>
+                <option *ngFor="let d of doctors" [ngValue]="d.id">{{ d.fullName }}</option>
+              </select>
+              <button class="btn-save" (click)="saveAssign()" [disabled]="!selectedDoctorId || isSaving">
+                {{ isSaving ? '...' : 'Kaydet' }}
+              </button>
+              <button class="btn-cancel" (click)="cancelAssign()" [disabled]="isSaving">İptal</button>
+            </div>
+          </td>
+          <td class="action-cell">
+            <button
+              *ngIf="assigningPatientId !== p.id"
+              class="btn-assign"
+              (click)="openAssign(p.id, p.doctorId)">
+              Doktor Ata
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #empty>
+      <div class="empty-state">Sonuç bulunamadı.</div>
+    </ng-template>
+  </div>
+</div>

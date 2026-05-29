@@ -1,0 +1,184 @@
+<div class="dm-page">
+
+  <!-- Page Header -->
+  <div class="dm-page-header">
+    <div class="dm-page-title">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+      <div>
+        <h1>Hasta Mesajları</h1>
+        <p>Hastalarınızla birebir mesajlaşın</p>
+      </div>
+    </div>
+    <a routerLink="/dashboard" class="dm-back-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      Panele Dön
+    </a>
+  </div>
+
+  <!-- Chat Panel -->
+  <div class="dm-panel">
+
+    <!-- Patient Sidebar -->
+    <div class="dm-sidebar">
+      <div class="dm-sidebar-header">
+        <div class="dm-sidebar-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <span class="dm-sidebar-title">Hastalarım</span>
+        <span class="dm-count-badge">{{ patients.length }}</span>
+      </div>
+
+      <!-- Search -->
+      <div class="dm-search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input
+          class="dm-search"
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Hasta ara..."
+        />
+      </div>
+
+      <!-- Loading -->
+      <div class="dm-list-loading" *ngIf="isLoadingPatients">
+        <div class="dm-spinner"></div>
+      </div>
+
+      <!-- Patient List -->
+      <div class="dm-patient-list" *ngIf="!isLoadingPatients">
+        <div
+          class="dm-patient-item"
+          *ngFor="let p of filteredPatients"
+          [class.active]="selectedPatient?.id === p.id"
+          [class.critical]="p.isCritical"
+          (click)="selectPatient(p)"
+        >
+          <div class="dm-avatar" [class.dm-avatar-critical]="p.isCritical">
+            {{ getPatientInitials(p) }}
+          </div>
+          <div class="dm-patient-info">
+            <span class="dm-patient-name">{{ p.firstName }} {{ p.lastName }}</span>
+            <span class="dm-patient-disease">{{ p.chronicDiseaseType || 'Kronik Hasta' }}</span>
+          </div>
+          <div class="dm-critical-dot" *ngIf="p.isCritical" title="Kritik"></div>
+          <div class="dm-active-dot" *ngIf="selectedPatient?.id === p.id && !p.isCritical"></div>
+        </div>
+
+        <div class="dm-no-patients" *ngIf="filteredPatients.length === 0 && !isLoadingPatients">
+          {{ searchTerm ? 'Sonuç bulunamadı.' : 'Henüz hasta yok.' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="dm-chat-area">
+
+      <!-- No token warning -->
+      <div class="dm-token-warn" *ngIf="noToken">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        Gerçek zamanlı mesajlaşma için lütfen <strong>çıkış yapıp tekrar giriş yapın</strong>.
+      </div>
+
+      <!-- Chat Header -->
+      <div class="dm-chat-header" *ngIf="selectedPatient">
+        <div class="dm-avatar dm-avatar-md" [class.dm-avatar-critical]="selectedPatient.isCritical">
+          {{ getPatientInitials(selectedPatient) }}
+        </div>
+        <div class="dm-chat-patient-info">
+          <span class="dm-chat-patient-name">{{ selectedPatient.firstName }} {{ selectedPatient.lastName }}</span>
+          <span class="dm-chat-patient-sub">
+            {{ selectedPatient.chronicDiseaseType || 'Kronik Hasta' }}
+            <span class="dm-critical-label" *ngIf="selectedPatient.isCritical"> · Kritik</span>
+          </span>
+        </div>
+        <div class="dm-conn-status" [class.connected]="isConnected">
+          <span class="dm-conn-dot"></span>
+          <span class="dm-conn-label">{{ isConnected ? 'Canlı' : 'Çevrimdışı' }}</span>
+        </div>
+      </div>
+
+      <!-- No patient selected -->
+      <div class="dm-no-selection" *ngIf="!selectedPatient && !isLoadingPatients">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <p>Mesajlaşmak için soldan bir hasta seçin</p>
+      </div>
+
+      <!-- Message List -->
+      <div class="dm-msg-list" #msgList *ngIf="selectedPatient">
+
+        <div class="dm-loading" *ngIf="isLoadingMessages">
+          <div class="dm-spinner"></div>
+        </div>
+
+        <div class="dm-empty-chat" *ngIf="!isLoadingMessages && messages.length === 0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <p>Henüz mesaj yok.<br/>İlk mesajı siz gönderin.</p>
+        </div>
+
+        <ng-container *ngIf="!isLoadingMessages && messages.length > 0">
+          <div
+            class="dm-bubble-wrap"
+            *ngFor="let msg of messages"
+            [class.dm-bubble-wrap-doctor]="msg.senderType === 'doctor'"
+            [class.dm-bubble-wrap-patient]="msg.senderType === 'patient'"
+          >
+            <!-- Patient avatar (left) -->
+            <div class="dm-bubble-avatar" *ngIf="msg.senderType === 'patient'">
+              {{ selectedPatient ? getPatientInitials(selectedPatient) : '?' }}
+            </div>
+
+            <div class="dm-bubble"
+              [class.dm-bubble-doctor]="msg.senderType === 'doctor'"
+              [class.dm-bubble-patient]="msg.senderType === 'patient'"
+            >
+              <span class="dm-msg-text">{{ msg.content }}</span>
+              <span class="dm-msg-meta">
+                <span class="dm-msg-date">{{ formatDate(msg.sentAt) }}</span>
+                <span class="dm-msg-time">{{ formatTime(msg.sentAt) }}</span>
+              </span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Input Area -->
+      <div class="dm-input-area" *ngIf="selectedPatient">
+        <textarea
+          class="dm-textarea"
+          [(ngModel)]="newMessage"
+          (keydown)="onKeydown($event)"
+          placeholder="Hastaya mesaj yazın... (Enter ile gönder)"
+          rows="1"
+        ></textarea>
+        <button
+          class="dm-send-btn"
+          (click)="sendMessage()"
+          [disabled]="!newMessage.trim()"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

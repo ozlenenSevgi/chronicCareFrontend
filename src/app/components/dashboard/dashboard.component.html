@@ -1,0 +1,197 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-title">
+      <div class="title-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="28"
+          height="28"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </svg>
+      </div>
+      <div>
+        <h1>Hasta Takip Paneli</h1>
+        <p class="subtitle">ChronicCare Klinik Yönetim Sistemi</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/doctor/messages" class="btn-messages">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        Mesajlar
+      </a>
+      <button class="btn-refresh" (click)="loadPatients()" [disabled]="isLoading">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        />
+      </svg>
+      Yenile
+    </button>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">{{ patients.length }}</div>
+      <div class="stat-label">Toplam Hasta</div>
+    </div>
+    <div class="stat-card critical">
+      <div class="stat-value">{{ criticalCount }}</div>
+      <div class="stat-label">Kritik Hasta</div>
+    </div>
+    <div class="stat-card stable">
+      <div class="stat-value">{{ patients.length - criticalCount }}</div>
+      <div class="stat-label">Stabil Hasta</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+      />
+    </svg>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="İsim veya hastalık türüne göre ara..."
+      class="search-input"
+    />
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Hastalar yükleniyor...</span>
+  </div>
+
+  <!-- Patient Table -->
+  <div class="table-wrapper" *ngIf="!isLoading">
+    <table
+      class="patient-table"
+      *ngIf="filteredPatients.length > 0; else emptyState"
+    >
+      <thead>
+        <tr>
+          <th>Durum</th>
+          <th>Ad Soyad</th>
+          <th>Kronik Hastalık</th>
+          <th>Doğum Tarihi</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let patient of filteredPatients; trackBy: trackById"
+          [class.row-critical]="patient.isCritical"
+          [class.row-stable]="!patient.isCritical"
+        >
+          <td>
+            <span
+              class="status-badge"
+              [class.badge-critical]="patient.isCritical"
+              [class.badge-stable]="!patient.isCritical"
+            >
+              <span class="status-dot"></span>
+              {{ patient.isCritical ? "Kritik" : "Stabil" }}
+            </span>
+          </td>
+          <td class="patient-name">
+            <span class="avatar" [class.avatar-critical]="patient.isCritical">
+              {{ patient.firstName[0] }}{{ patient.lastName[0] }}
+            </span>
+            {{ patient.firstName }} {{ patient.lastName }}
+          </td>
+          <td>{{ patient.chronicDiseaseType }}</td>
+          <td>
+            {{
+              patient.dateOfBirth
+                ? (patient.dateOfBirth | date: "dd.MM.yyyy")
+                : "—"
+            }}
+          </td>
+          <td>
+            <button class="btn-measure" (click)="selectPatient(patient)">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Ölçümleri Gör
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="48"
+          height="48"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+          />
+        </svg>
+        <p>
+          {{
+            searchTerm ? "Arama sonucu bulunamadı." : "Henüz hasta kaydı yok."
+          }}
+        </p>
+      </div>
+    </ng-template>
+  </div>
+</div>

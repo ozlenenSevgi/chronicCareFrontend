@@ -1,0 +1,138 @@
+.ms-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.ms-header { margin-bottom: 0.65rem; }
+
+.ms-title-row {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem;
+}
+
+.ms-icon {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(45,212,191,0.1); color: var(--accent);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.ms-title {
+  font-size: 0.68rem; font-weight: 700; color: var(--text);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.ms-progress-wrap {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+
+.ms-progress-bar {
+  flex: 1; height: 4px; background: var(--surface-2);
+  border-radius: 2px; overflow: hidden;
+}
+
+.ms-progress-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 2px; transition: width 0.4s ease;
+}
+
+.ms-progress-label {
+  font-size: 0.7rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;
+}
+
+/* Loading */
+.ms-loading {
+  display: flex; justify-content: center; padding: 2rem 0;
+}
+.ms-spinner {
+  width: 22px; height: 22px;
+  border: 2px solid var(--surface-2); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ms-empty {
+  font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 1.5rem 0;
+}
+
+/* List */
+.ms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.ms-list::-webkit-scrollbar { width: 4px; }
+.ms-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.ms-item {
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.ms-item.ms-item-taken {
+  background: rgba(52,211,153,0.04);
+  border-color: rgba(52,211,153,0.15);
+}
+
+/* Checkbox */
+.ms-checkbox-wrap { flex-shrink: 0; cursor: pointer; }
+
+.ms-checkbox {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid var(--border-hover);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.ms-checkbox.checked {
+  background: var(--stable);
+  border-color: var(--stable);
+  color: #0F172A;
+}
+
+.ms-checkbox-wrap:hover .ms-checkbox:not(.checked) {
+  border-color: var(--accent);
+}
+
+/* Info */
+.ms-info {
+  flex: 1; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0;
+}
+
+.ms-drug-name {
+  font-size: 0.88rem; font-weight: 600; color: var(--text);
+  transition: color 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ms-drug-name.taken-text { color: var(--text-muted); text-decoration: line-through; }
+
+.ms-dosage {
+  font-size: 0.72rem; color: var(--text-muted);
+}
+
+/* Time badge */
+.ms-time-badge {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  font-size: 0.72rem; font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  padding: 0.2rem 0.5rem; border-radius: 5px;
+  white-space: nowrap; flex-shrink: 0;
+}

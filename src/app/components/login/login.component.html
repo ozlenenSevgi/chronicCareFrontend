@@ -1,0 +1,220 @@
+<div class="login-page">
+<div class="login-wrapper">
+  <!-- Logo -->
+  <a routerLink="/about" class="brand-logo">
+    <div class="brand-icon">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="22"
+        height="22"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+        />
+      </svg>
+    </div>
+    <span class="brand-name">ChronicCare</span>
+  </a>
+
+  <!-- Hasta Giriş Kartı -->
+  <div class="login-card">
+    <div class="auth-header">
+      <div class="role-icon patient-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="26"
+          height="26"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+          />
+        </svg>
+      </div>
+      <h2>Hasta Girişi</h2>
+      <p>Kronik Takip Sistemine Hoş Geldiniz</p>
+    </div>
+
+    <div class="tab-bar">
+      <button
+        class="tab-btn"
+        [class.active]="mode === 'login'"
+        (click)="switchMode('login')"
+      >
+        Giriş Yap
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="mode === 'register'"
+        (click)="switchMode('register')"
+      >
+        Kaydol
+      </button>
+    </div>
+
+    <div class="msg error-msg" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="msg success-msg" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <!-- Giriş -->
+    <form
+      *ngIf="mode === 'login'"
+      [formGroup]="loginForm"
+      (ngSubmit)="onLogin()"
+      class="auth-form"
+    >
+      <div class="input-group">
+        <label>T.C. Kimlik No</label>
+        <input
+          type="text"
+          formControlName="identityNumber"
+          placeholder="11 haneli kimlik numaranız"
+          maxlength="11"
+        />
+      </div>
+      <div class="input-group">
+        <label>Şifre</label>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+      </div>
+      <button type="submit" class="btn-mint" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Giriş Yap</span>
+        <span *ngIf="isLoading" class="spinner-inline"></span>
+      </button>
+    </form>
+
+    <!-- Kayıt -->
+    <form
+      *ngIf="mode === 'register'"
+      [formGroup]="registerForm"
+      (ngSubmit)="onRegister()"
+      class="auth-form register-form"
+    >
+      <div class="two-col">
+        <div class="input-group">
+          <label>T.C. Kimlik No</label>
+          <input
+            type="text"
+            formControlName="identityNumber"
+            placeholder="11 haneli kimlik no"
+            maxlength="11"
+          />
+        </div>
+        <div class="input-group">
+          <label>Ad Soyad</label>
+          <input
+            type="text"
+            formControlName="fullName"
+            placeholder="Adınız Soyadınız"
+          />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="input-group">
+          <label>Doğum Tarihi</label>
+          <input type="date" formControlName="birthDate" [max]="todayStr" />
+        </div>
+        <div class="input-group">
+          <label>Kronik Hastalık Türü</label>
+          <select formControlName="chronicDiseaseType">
+            <option value="" disabled>Hastalığınızı seçin</option>
+            <option value="Hipertansiyon">Hipertansiyon</option>
+            <option value="Diyabet Tip 2">Diyabet (Tip 2)</option>
+            <option value="Diyabet Tip 1">Diyabet (Tip 1)</option>
+            <option value="Kalp Hastalığı">Kalp Hastalığı</option>
+            <option value="Kronik Böbrek Hastalığı">Kronik Böbrek</option>
+            <option value="Astım">Astım</option>
+            <option value="KOAH">KOAH</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>E-posta (isteğe bağlı)</label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="ornek@mail.com"
+        />
+      </div>
+      <div class="two-col">
+        <div class="input-group">
+          <label>Şifre</label>
+          <input
+            type="password"
+            formControlName="password"
+            placeholder="En az 6 karakter"
+            autocomplete="new-password"
+          />
+        </div>
+        <div class="input-group">
+          <label>Şifre Tekrar</label>
+          <input
+            type="password"
+            formControlName="passwordConfirm"
+            placeholder="••••••••"
+          />
+        </div>
+      </div>
+      <button type="submit" class="btn-mint" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Kaydol</span>
+        <span *ngIf="isLoading" class="spinner-inline"></span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Alt Rol Butonları -->
+  <div class="role-switchers">
+    <button class="role-btn doctor" routerLink="/doctor-login">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+        />
+      </svg>
+      Doktor Girişi
+    </button>
+    <button class="role-btn admin" routerLink="/admin-login">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+        />
+      </svg>
+      Sistem Yöneticisi
+    </button>
+  </div>
+</div>
+</div>

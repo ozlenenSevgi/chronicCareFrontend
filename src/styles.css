@@ -1,1 +1,97 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================
+   ChronicCareUI — Medical Dark Global Styles
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* === Medical Dark Palette === */
+  --bg:           #0F172A;   /* Derin lacivert ana zemin */
+  --surface:      #1E293B;   /* Kart yüzeyleri */
+  --surface-2:    #253347;   /* Üst seviye kartlar */
+  --surface-3:    #2D3F55;   /* Hover / aktif yüzeyler */
+
+  --text:         #F1F5F9;   /* Ana metin (kırık beyaz) */
+  --text-muted:   #94A3B8;   /* İkincil metin */
+  --text-dim:     #64748B;   /* Soluk metin */
+
+  --accent:       #2DD4BF;   /* Turkuaz vurgu (buton, ikon) */
+  --accent-dark:  #14B8A6;   /* Hover turkuaz */
+  --accent-glow:  rgba(45, 212, 191, 0.2);
+
+  --border:       rgba(148, 163, 184, 0.1);
+  --border-hover: rgba(148, 163, 184, 0.2);
+
+  --critical:     #F87171;
+  --critical-bg:  rgba(248, 113, 113, 0.1);
+  --stable:       #34D399;
+  --stable-bg:    rgba(52, 211, 153, 0.1);
+  --warning:      #FBBF24;
+
+  --doctor-blue:  #60A5FA;
+  --admin-gold:   #FBBF24;
+
+  /* Legacy aliases (login sayfaları için) */
+  --bg-dark:      #0F172A;
+  --card-bg:      #1E293B;
+  --mint:         #2DD4BF;
+  --text-main:    #F1F5F9;
+  --primary:      #2DD4BF;
+  --primary-hover:#14B8A6;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+router-outlet + * {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

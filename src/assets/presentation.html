@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ChronicCare DSS — Klinik Sunum</title>
+<style>
+  :root {
+    --bg: #0F172A; --surface: #1E293B; --surface2: #263550;
+    --accent: #2DD4BF; --accent2: #0EA5E9;
+    --critical: #F87171; --stable: #34D399;
+    --text: #F1F5F9; --muted: #94A3B8;
+    --border: #334155;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+
+  /* DECK */
+  .deck { width:100vw; height:100vh; position:relative; }
+  .slide {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; padding:3rem 5vw;
+    opacity:0; transform:translateX(60px); transition:opacity .45s ease, transform .45s ease;
+    pointer-events:none;
+  }
+  .slide.active { opacity:1; transform:translateX(0); pointer-events:all; }
+  .slide.exit   { opacity:0; transform:translateX(-60px); }
+
+  /* NAV */
+  .nav {
+    position:fixed; bottom:2rem; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:1rem; z-index:99;
+    background:rgba(30,41,59,.9); border:1px solid var(--border);
+    border-radius:999px; padding:.6rem 1.4rem; backdrop-filter:blur(12px);
+  }
+  .nav button {
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:1.1rem; padding:.3rem .6rem; border-radius:6px;
+    transition:all .2s;
+  }
+  .nav button:hover { background:var(--surface2); color:var(--text); }
+  .progress { font-size:.8rem; color:var(--muted); min-width:60px; text-align:center; }
+  .dots { display:flex; gap:.4rem; }
+  .dot {
+    width:7px; height:7px; border-radius:50%; background:var(--border);
+    cursor:pointer; transition:all .2s;
+  }
+  .dot.active { background:var(--accent); transform:scale(1.3); }
+
+  /* TYPOGRAPHY */
+  .tag {
+    font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--accent); background:rgba(45,212,191,.1);
+    border:1px solid rgba(45,212,191,.25); border-radius:999px;
+    padding:.3rem .9rem; margin-bottom:1.2rem; display:inline-block;
+  }
+  h1 { font-size:clamp(2.2rem,5vw,3.8rem); font-weight:800; line-height:1.1; text-align:center; }
+  h2 { font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:700; margin-bottom:.8rem; }
+  h3 { font-size:1.1rem; font-weight:600; margin-bottom:.4rem; }
+  p  { color:var(--muted); line-height:1.7; font-size:1rem; }
+  .accent  { color:var(--accent); }
+  .accent2 { color:var(--accent2); }
+  .critical{ color:var(--critical); }
+  .stable  { color:var(--stable); }
+
+  /* CARDS */
+  .card-grid { display:grid; gap:1.2rem; width:100%; max-width:1000px; }
+  .card-grid.cols2 { grid-template-columns:repeat(2,1fr); }
+  .card-grid.cols3 { grid-template-columns:repeat(3,1fr); }
+  .card-grid.cols4 { grid-template-columns:repeat(4,1fr); }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.5rem;
+  }
+  .card.accent-border { border-color:rgba(45,212,191,.4); }
+  .card.critical-border{ border-color:rgba(248,113,113,.4); }
+  .card-icon {
+    width:42px; height:42px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; margin-bottom:1rem;
+  }
+  .bg-accent  { background:rgba(45,212,191,.15); }
+  .bg-accent2 { background:rgba(14,165,233,.15); }
+  .bg-critical{ background:rgba(248,113,113,.15); }
+  .bg-stable  { background:rgba(52,211,153,.15); }
+  .bg-purple  { background:rgba(167,139,250,.15); }
+  .stat-num { font-size:2.4rem; font-weight:800; }
+  .stat-label { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
+
+  /* TIMELINE */
+  .timeline { display:flex; flex-direction:column; gap:1rem; width:100%; max-width:700px; }
+  .tl-item  { display:flex; gap:1rem; align-items:flex-start; }
+  .tl-dot   { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; flex-shrink:0; margin-top:.15rem; }
+  .tl-body  { flex:1; }
+
+  /* ARCH DIAGRAM */
+  .arch {
+    display:flex; align-items:center; gap:.8rem; flex-wrap:wrap;
+    justify-content:center; width:100%; max-width:900px;
+  }
+  .arch-box {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1rem 1.4rem; text-align:center; min-width:120px;
+  }
+  .arch-box .label { font-size:.72rem; color:var(--muted); margin-top:.3rem; }
+  .arch-arrow { font-size:1.4rem; color:var(--muted); }
+
+  /* HERO BRAND */
+  .brand-hero { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+  .brand-logo {
+    width:72px; height:72px; border-radius:18px;
+    background:linear-gradient(135deg,#2DD4BF,#0EA5E9);
+    display:flex; align-items:center; justify-content:center; font-size:2rem;
+  }
+  .brand-title { font-size:2.2rem; font-weight:800; }
+  .brand-sub   { font-size:.9rem; color:var(--muted); }
+
+  /* FEATURE LIST */
+  .feat-list { list-style:none; display:flex; flex-direction:column; gap:.7rem; }
+  .feat-list li {
+    display:flex; align-items:center; gap:.8rem;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:.75rem 1rem; font-size:.95rem;
+  }
+  .feat-list li .ico { font-size:1.2rem; width:28px; text-align:center; }
+
+  /* PILL BADGE */
+  .pill {
+    display:inline-flex; align-items:center; gap:.35rem;
+    border-radius:999px; padding:.25rem .75rem; font-size:.75rem; font-weight:600;
+  }
+  .pill.green  { background:rgba(52,211,153,.15); color:var(--stable); border:1px solid rgba(52,211,153,.3); }
+  .pill.red    { background:rgba(248,113,113,.15); color:var(--critical); border:1px solid rgba(248,113,113,.3); }
+  .pill.blue   { background:rgba(14,165,233,.15); color:var(--accent2); border:1px solid rgba(14,165,233,.3); }
+  .pill.teal   { background:rgba(45,212,191,.15); color:var(--accent); border:1px solid rgba(45,212,191,.3); }
+
+  .separator { width:60px; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; margin:1rem auto; }
+
+  /* DIVIDER LINE */
+  hr { border:none; border-top:1px solid var(--border); margin:1.5rem 0; }
+
+  /* SLIDE-SPECIFIC */
+  .slide-1 { background:radial-gradient(ellipse at 20% 50%, rgba(45,212,191,.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(14,165,233,.06) 0%, transparent 60%); }
+  .slide-10 { background:radial-gradient(ellipse at 50% 50%, rgba(45,212,191,.06) 0%, transparent 70%); }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ══ SLIDE 1: KAPAK ══════════════════════════════════════════ -->
+  <div class="slide slide-1 active" data-index="0">
+    <div class="brand-hero">
+      <div class="brand-logo">🫀</div>
+      <div>
+        <div class="brand-title">ChronicCare DSS</div>
+        <div class="brand-sub">Karar Destek Sistemi</div>
+      </div>
+    </div>
+    <div class="tag">Sağlık Teknolojisi Ürünü</div>
+    <h1>Kronik Hasta Takibini<br/><span class="accent">Dijitalleştiren</span> Platform</h1>
+    <div class="separator"></div>
+    <p style="max-width:560px;text-align:center;font-size:1.1rem;">
+      Doktorlar, hastalar ve yöneticiler için tasarlanmış;<br/>
+      gerçek zamanlı izleme, anlık mesajlaşma ve akıllı uyarı sistemi.
+    </p>
+    <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap;justify-content:center;">
+      <span class="pill teal">Angular 17</span>
+      <span class="pill blue">ASP.NET Core 8</span>
+      <span class="pill green">PostgreSQL 16</span>
+      <span class="pill teal">SignalR WebSocket</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2: PROBLEM & ÇÖZÜM ══════════════════════════════ -->
+  <div class="slide" data-index="1">
+    <div class="tag">Problem & Çözüm</div>
+    <h2 style="text-align:center;">Kronik Hasta Takibinde Mevcut Sorunlar</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols2" style="max-width:900px;">
+      <div class="card critical-border">
+        <h3 class="critical">❌ Mevcut Durum</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem;">
+          <li style="color:var(--muted);font-size:.9rem;">📋 Kağıt bazlı takip sistemleri</li>
+          <li style="color:var(--muted);font-size:.9rem;">📞 Telefon ile iletişim gecikmesi</li>
+          <li style="color:var(--muted);font-size:.9rem;">⚠️ Kritik değerlerin geç fark edilmesi</li>
+          <li style="color:var(--muted);font-size:.9rem;">🗂️ Dağınık hasta kayıtları</li>
+          <li style="color:var(--muted);font-size:.9rem;">💊 İlaç uyumu takibinin zorluğu</li>
+        </ul>
+      </div>
+      <div class="card accent-border">
+        <h3 class="accent">✅ ChronicCare Çözümü</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem;">
+          <li style="color:var(--muted);font-size:.9rem;">📱 Merkezi dijital hasta yönetimi</li>
+          <li style="color:var(--muted);font-size:.9rem;">💬 Gerçek zamanlı WebSocket mesajlaşma</li>
+          <li style="color:var(--muted);font-size:.9rem;">🚨 Otomatik kritik değer tespiti</li>
+          <li style="color:var(--muted);font-size:.9rem;">📊 7 günlük ölçüm geçmişi & grafikler</li>
+          <li style="color:var(--muted);font-size:.9rem;">✅ Günlük ilaç uyumu takibi</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3: KULLANICI ROLLERİ ════════════════════════════ -->
+  <div class="slide" data-index="2">
+    <div class="tag">Kullanıcı Deneyimi</div>
+    <h2 style="text-align:center;">3 Farklı Kullanıcı Rolü</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols3" style="max-width:900px;">
+      <div class="card">
+        <div class="card-icon bg-accent">🩺</div>
+        <h3>Doktor</h3>
+        <p style="font-size:.88rem;margin-top:.5rem;">Hasta listesi, ölçüm girişi, kritik uyarılar, tedavi notları, hasta ile gerçek zamanlı mesajlaşma.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.35rem;">
+          <span class="pill teal" style="font-size:.65rem;">Dashboard</span>
+          <span class="pill teal" style="font-size:.65rem;">Ölçüm Formu</span>
+          <span class="pill teal" style="font-size:.65rem;">Chat Widget</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon bg-stable">🧑‍⚕️</div>
+        <h3>Hasta</h3>
+        <p style="font-size:.88rem;margin-top:.5rem;">Wellness skoru, 7 günlük ölçüm takibi, ilaç zamanlamaları, belirti notları, doktor mesajlaşması.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.35rem;">
+          <span class="pill green" style="font-size:.65rem;">Ana Ekran</span>
+          <span class="pill green" style="font-size:.65rem;">Grafik</span>
+          <span class="pill green" style="font-size:.65rem;">Mesajlar</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon bg-accent2">👨‍💼</div>
+        <h3>Admin</h3>
+        <p style="font-size:.88rem;margin-top:.5rem;">Sistem istatistikleri, doktor yönetimi, gizlenmiş hasta listesi, kritik hasta monitörü.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.35rem;">
+          <span class="pill blue" style="font-size:.65rem;">İstatistik</span>
+          <span class="pill blue" style="font-size:.65rem;">Hasta/Doktor</span>
+          <span class="pill blue" style="font-size:.65rem;">Raporlar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4: MİMARİ ════════════════════════════════════════ -->
+  <div class="slide" data-index="3">
+    <div class="tag">Teknik Mimari</div>
+    <h2 style="text-align:center;">Sistem Mimarisi</h2>
+    <div class="separator"></div>
+    <div class="arch">
+      <div class="arch-box" style="border-color:rgba(45,212,191,.4);">
+        <div style="font-size:1.6rem;">🌐</div>
+        <div style="font-weight:700;">Angular 17</div>
+        <div class="label">SPA Frontend<br/>Port :4202</div>
+      </div>
+      <div class="arch-arrow">⇄</div>
+      <div class="arch-box" style="border-color:rgba(14,165,233,.4);">
+        <div style="font-size:1.6rem;">⚡</div>
+        <div style="font-weight:700;">ASP.NET Core 8</div>
+        <div class="label">REST API + SignalR<br/>Port :5151</div>
+      </div>
+      <div class="arch-arrow">⇄</div>
+      <div class="arch-box" style="border-color:rgba(52,211,153,.4);">
+        <div style="font-size:1.6rem;">🗄️</div>
+        <div style="font-weight:700;">PostgreSQL 16</div>
+        <div class="label">Ana Veritabanı<br/>EF Core 8</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:700px;width:100%;">
+      <div class="card" style="padding:1rem;text-align:center;">
+        <div style="font-size:1.2rem;margin-bottom:.4rem;">🔒</div>
+        <div style="font-size:.8rem;font-weight:600;">BCrypt Şifreleme</div>
+        <div style="font-size:.72rem;color:var(--muted);">Güvenli parola saklama</div>
+      </div>
+      <div class="card" style="padding:1rem;text-align:center;">
+        <div style="font-size:1.2rem;margin-bottom:.4rem;">🔑</div>
+        <div style="font-size:.8rem;font-weight:600;">Session Manager</div>
+        <div style="font-size:.72rem;color:var(--muted);">8 saatlik GUID token</div>
+      </div>
+      <div class="card" style="padding:1rem;text-align:center;">
+        <div style="font-size:1.2rem;margin-bottom:.4rem;">📡</div>
+        <div style="font-size:.8rem;font-weight:600;">SignalR Hub</div>
+        <div style="font-size:.72rem;color:var(--muted);">WebSocket + Gruplama</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5: ÖZELLİKLER ════════════════════════════════════ -->
+  <div class="slide" data-index="4">
+    <div class="tag">Temel Özellikler</div>
+    <h2 style="text-align:center;">Platform Kapsamı</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols2" style="max-width:900px;">
+      <div>
+        <ul class="feat-list">
+          <li><span class="ico">📊</span><div><strong>Gerçek Zamanlı Ölçüm Takibi</strong><br/><span style="color:var(--muted);font-size:.83rem;">Tansiyon, şeker, nabız, oksijen, sıcaklık, kilo</span></div></li>
+          <li><span class="ico">🚨</span><div><strong>Otomatik Kritik Tespit</strong><br/><span style="color:var(--muted);font-size:.83rem;">Eşik aşımında anlık bildirim ve renk uyarısı</span></div></li>
+          <li><span class="ico">💬</span><div><strong>WebSocket Mesajlaşma</strong><br/><span style="color:var(--muted);font-size:.83rem;">Hasta-doktor çift yönlü gerçek zamanlı chat</span></div></li>
+          <li><span class="ico">💊</span><div><strong>İlaç Uyumu Takibi</strong><br/><span style="color:var(--muted);font-size:.83rem;">Günlük ilaç zamanlamaları ve onay mekanizması</span></div></li>
+        </ul>
+      </div>
+      <div>
+        <ul class="feat-list">
+          <li><span class="ico">📈</span><div><strong>Sparkline Grafikler</strong><br/><span style="color:var(--muted);font-size:.83rem;">7 günlük trend analizi, büyütülebilir chart modal</span></div></li>
+          <li><span class="ico">🏥</span><div><strong>Doktor Tedavi Notları</strong><br/><span style="color:var(--muted);font-size:.83rem;">Hasta bazlı kalıcı tedavi kayıtları</span></div></li>
+          <li><span class="ico">🔐</span><div><strong>Rol Bazlı Erişim</strong><br/><span style="color:var(--muted);font-size:.83rem;">Admin / Doktor / Hasta ayrı giriş & yetki</span></div></li>
+          <li><span class="ico">📋</span><div><strong>Admin Kontrol Paneli</strong><br/><span style="color:var(--muted);font-size:.83rem;">Sistem istatistikleri, gizlilik korumalı listeler</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6: GÜVENLİK ══════════════════════════════════════ -->
+  <div class="slide" data-index="5">
+    <div class="tag">Güvenlik & Kalite</div>
+    <h2 style="text-align:center;">Üretim Güvenliği</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols2" style="max-width:900px;">
+      <div class="card">
+        <h3>🔒 Backend Güvenlik</h3>
+        <hr/>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;">
+          <li style="font-size:.88rem;color:var(--muted);">✅ BCrypt.Net parola hashleme (cost=11)</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ GUID Session Token (8 saat TTL)</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ SignalR token doğrulama + grup yetkisi</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ Global exception middleware</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ X-Frame-Options, X-XSS-Protection header</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ DataAnnotations input validation</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ CORS: sadece izinli origin</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🛡️ Frontend Güvenlik</h3>
+        <hr/>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;">
+          <li style="font-size:.88rem;color:var(--muted);">✅ Angular AuthGuard tüm korumalı route'larda</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ HTTP Interceptor: global 401/403/500 yönetimi</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ Reactive form validasyon + server hata mesajı</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ Memory leak koruması (Subscription.unsubscribe)</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ NgZone.run() ile SignalR zone güvencesi</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ Admin hasta listesi maskeleme (KVKK)</li>
+          <li style="font-size:.88rem;color:var(--muted);">✅ Hata mesajları Türkçe, kullanıcı dostu</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7: VERİTABANI ════════════════════════════════════ -->
+  <div class="slide" data-index="6">
+    <div class="tag">Veritabanı</div>
+    <h2 style="text-align:center;">PostgreSQL Şeması</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols4" style="max-width:1000px;">
+      <div class="card" style="padding:1.1rem;">
+        <div style="font-size:1.1rem;margin-bottom:.5rem;">👤</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--accent);">Patients</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.4rem;line-height:1.6;">Id, FirstName, LastName, IdentityNumber, BirthDate, ChronicDiseaseType, IsCritical, SymptomNotes, DoctorNotes, DoctorId</div>
+      </div>
+      <div class="card" style="padding:1.1rem;">
+        <div style="font-size:1.1rem;margin-bottom:.5rem;">📏</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--accent);">Measurements</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.4rem;line-height:1.6;">Id, PatientId ⌀, Value, MeasurementType, Unit, Notes, IsCritical, MeasuredAt</div>
+      </div>
+      <div class="card" style="padding:1.1rem;">
+        <div style="font-size:1.1rem;margin-bottom:.5rem;">💊</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--accent);">Medications</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.4rem;line-height:1.6;">Id, PatientId ⌀, DrugName, Dosage, ScheduledTime, IsTaken, TakenAt</div>
+      </div>
+      <div class="card" style="padding:1.1rem;">
+        <div style="font-size:1.1rem;margin-bottom:.5rem;">💬</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--accent);">DirectMessages</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.4rem;line-height:1.6;">Id, PatientId ⌀, DoctorId ⌀, Content, SentAt, SenderType</div>
+      </div>
+    </div>
+    <div style="margin-top:1.2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
+      <span class="pill teal">Unique: SicilNo</span>
+      <span class="pill teal">Unique: IdentityNumber</span>
+      <span class="pill blue">Index: PatientId</span>
+      <span class="pill blue">Index: DoctorId</span>
+      <span class="pill blue">Index: MeasuredAt</span>
+      <span class="pill blue">Index: SentAt</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 8: CHAT SİSTEMİ ══════════════════════════════════ -->
+  <div class="slide" data-index="7">
+    <div class="tag">Gerçek Zamanlı İletişim</div>
+    <h2 style="text-align:center;">SignalR WebSocket Mimarisi</h2>
+    <div class="separator"></div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot bg-accent" style="color:var(--accent);">1</div>
+        <div class="tl-body">
+          <h3>Kimlik Doğrulama</h3>
+          <p style="font-size:.88rem;">Login → BCrypt doğrulama → GUID SessionToken üretimi (8 saat TTL) → localStorage'a kayıt</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot bg-accent2" style="color:var(--accent2);">2</div>
+        <div class="tl-body">
+          <h3>Hub Bağlantısı</h3>
+          <p style="font-size:.88rem;"><code style="background:var(--surface2);padding:.1rem .4rem;border-radius:4px;">/chatHub?token=xxx&patientId=N&doctorId=M</code> — Token sunucu tarafında doğrulanır, kullanıcı ilgili gruba eklenir</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot bg-stable" style="color:var(--stable);">3</div>
+        <div class="tl-body">
+          <h3>Mesaj Akışı</h3>
+          <p style="font-size:.88rem;">Frontend → Hub.SendMessage() → DB'ye kayıt → Clients.Group("chat-{patientId}-{doctorId}").ReceiveMessage() → Her iki taraf anında güncellenir</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot bg-purple" style="color:#a78bfa;">4</div>
+        <div class="tl-body">
+          <h3>Zone Güvencesi</h3>
+          <p style="font-size:.88rem;">SignalR callback'leri Angular zone dışında çalışır — NgZone.run() ile sarılmış, değişim tespiti garantili.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 9: STACK ══════════════════════════════════════════ -->
+  <div class="slide" data-index="8">
+    <div class="tag">Teknoloji Stack</div>
+    <h2 style="text-align:center;">Kullanılan Teknolojiler</h2>
+    <div class="separator"></div>
+    <div class="card-grid cols3" style="max-width:900px;">
+      <div class="card">
+        <h3 class="accent">Frontend</h3>
+        <hr/>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;">
+          <li style="font-size:.88rem;color:var(--muted);">Angular <strong style="color:var(--text);">17.3</strong> (AppModule, Reactive Forms)</li>
+          <li style="font-size:.88rem;color:var(--muted);">@microsoft/signalr <strong style="color:var(--text);">10.x</strong></li>
+          <li style="font-size:.88rem;color:var(--muted);">RxJS BehaviorSubject pattern</li>
+          <li style="font-size:.88rem;color:var(--muted);">SVG Sparkline grafikler</li>
+          <li style="font-size:.88rem;color:var(--muted);">CSS Variables (dark theme)</li>
+          <li style="font-size:.88rem;color:var(--muted);">HTTP Interceptor</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="accent2">Backend</h3>
+        <hr/>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;">
+          <li style="font-size:.88rem;color:var(--muted);">ASP.NET Core <strong style="color:var(--text);">8.0</strong></li>
+          <li style="font-size:.88rem;color:var(--muted);">Entity Framework Core <strong style="color:var(--text);">8.0</strong></li>
+          <li style="font-size:.88rem;color:var(--muted);">Microsoft.AspNetCore.SignalR</li>
+          <li style="font-size:.88rem;color:var(--muted);">BCrypt.Net-Next <strong style="color:var(--text);">4.0.3</strong></li>
+          <li style="font-size:.88rem;color:var(--muted);">Swashbuckle (Swagger UI)</li>
+          <li style="font-size:.88rem;color:var(--muted);">Global Exception Middleware</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="stable">Veritabanı & Altyapı</h3>
+        <hr/>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;">
+          <li style="font-size:.88rem;color:var(--muted);">PostgreSQL <strong style="color:var(--text);">16</strong></li>
+          <li style="font-size:.88rem;color:var(--muted);">Npgsql EF Provider</li>
+          <li style="font-size:.88rem;color:var(--muted);">EF Core Migrations</li>
+          <li style="font-size:.88rem;color:var(--muted);">Performans indexleri</li>
+          <li style="font-size:.88rem;color:var(--muted);">Unique constraints</li>
+          <li style="font-size:.88rem;color:var(--muted);">Seed data (BCrypt)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 10: KAPANIŞ ══════════════════════════════════════ -->
+  <div class="slide slide-10" data-index="9">
+    <div class="brand-logo" style="width:90px;height:90px;font-size:2.6rem;margin-bottom:1.5rem;">🫀</div>
+    <div class="tag">ChronicCare DSS v1.0</div>
+    <h1>Kronik Hasta Takibini<br/><span class="accent">Dönüştürelim</span></h1>
+    <div class="separator"></div>
+    <p style="max-width:500px;text-align:center;font-size:1rem;">
+      Gerçek zamanlı izleme, akıllı uyarılar ve entegre iletişim ile<br/>
+      sağlık profesyonellerinin yanında.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:600px;width:100%;margin-top:2rem;">
+      <div style="text-align:center;">
+        <div class="stat-num accent">3</div>
+        <div class="stat-label">Kullanıcı Rolü</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="stat-num accent2">6</div>
+        <div class="stat-label">Ölçüm Türü</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="stat-num stable">∞</div>
+        <div class="stat-label">Gerçek Zamanlı</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAVİGASYON -->
+<div class="nav">
+  <button onclick="prev()" title="Önceki">◀</button>
+  <div class="dots" id="dots"></div>
+  <span class="progress" id="progress">1 / 10</span>
+  <button onclick="next()" title="Sonraki">▶</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl  = document.getElementById('dots');
+  const progEl  = document.getElementById('progress');
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => go(i);
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    setTimeout(() => slides[cur < n ? cur : n + 1]?.classList.remove('exit'), 450);
+    cur = n;
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) =>
+      d.classList.toggle('active', i === cur));
+    progEl.textContent = (cur + 1) + ' / ' + slides.length;
+  }
+
+  function next() { if (cur < slides.length - 1) go(cur + 1); }
+  function prev() { if (cur > 0) go(cur - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') next();
+    if (e.key === 'ArrowLeft')  prev();
+  });
+</script>
+</body>
+</html>

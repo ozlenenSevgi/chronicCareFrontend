@@ -1,0 +1,47 @@
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Başlık -->
+    <div class="auth-header">
+      <div class="role-icon doctor-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      </div>
+      <h2>Doktor Girişi</h2>
+      <p>ChronicCare Klinik Yönetim Sistemi</p>
+    </div>
+
+    <!-- Hata Mesajı -->
+    <div class="msg error-msg" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <!-- Giriş Formu (sadece bu, tab yok) -->
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="auth-form">
+      <div class="input-group">
+        <label>Sicil Numarası</label>
+        <input type="text" formControlName="sicilNo" placeholder="Örn: DOC-12345" autocomplete="username" />
+        <span class="field-error" *ngIf="loginForm.get('sicilNo')?.touched && loginForm.get('sicilNo')?.invalid">
+          Sicil numarası zorunludur.
+        </span>
+      </div>
+      <div class="input-group">
+        <label>Şifre</label>
+        <input type="password" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+        <span class="field-error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+          Şifre en az 4 karakter olmalıdır.
+        </span>
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Giriş Yap</span>
+        <span *ngIf="isLoading" class="spinner-inline"></span>
+      </button>
+    </form>
+
+    <!-- Geri Dön -->
+    <div class="back-link">
+      <a routerLink="/login">← Ana Giriş Ekranına Dön</a>
+    </div>
+
+  </div>
+</div>

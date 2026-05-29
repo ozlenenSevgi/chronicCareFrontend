@@ -1,0 +1,56 @@
+<div class="ms-panel">
+
+  <div class="ms-header">
+    <div class="ms-title-row">
+      <div class="ms-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      </div>
+      <span class="ms-title">İlaçlarım</span>
+    </div>
+    <div class="ms-progress-wrap" *ngIf="total > 0">
+      <div class="ms-progress-bar">
+        <div class="ms-progress-fill" [style.width.%]="(takenCount / total) * 100"></div>
+      </div>
+      <span class="ms-progress-label">{{ takenCount }}/{{ total }}</span>
+    </div>
+  </div>
+
+  <div class="ms-loading" *ngIf="isLoading">
+    <div class="ms-spinner"></div>
+  </div>
+
+  <div class="ms-empty" *ngIf="!isLoading && medications.length === 0">
+    Kayıtlı ilaç bulunmuyor.
+  </div>
+
+  <div class="ms-list" *ngIf="!isLoading && medications.length > 0">
+    <div class="ms-item" *ngFor="let med of medications" [class.ms-item-taken]="med.isTaken">
+
+      <div class="ms-checkbox-wrap" (click)="toggle(med)">
+        <div class="ms-checkbox" [class.checked]="med.isTaken">
+          <svg *ngIf="med.isTaken" xmlns="http://www.w3.org/2000/svg" width="11" height="11"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="ms-info">
+        <span class="ms-drug-name" [class.taken-text]="med.isTaken">{{ med.drugName }}</span>
+        <span class="ms-dosage">{{ med.dosage }}</span>
+      </div>
+
+      <div class="ms-time-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ med.scheduledTime }}
+      </div>
+
+    </div>
+  </div>
+
+</div>
